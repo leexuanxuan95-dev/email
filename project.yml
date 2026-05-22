@@ -77,7 +77,10 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
 
-    dependencies: []
+    dependencies:
+      - target: BrevityWidget
+        embed: true
+        codeSign: true
 
   BrevityTests:
     type: bundle.unit-test
@@ -95,6 +98,32 @@ targets:
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Brevity.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Brevity"
         BUNDLE_LOADER: "$(TEST_HOST)"
         GENERATE_INFOPLIST_FILE: YES
+
+  BrevityWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: BrevityWidget
+        excludes:
+          - "**/.DS_Store"
+          - "**/*.md"
+          - "Info.plist"
+          - "BrevityWidget.entitlements"
+      # Share the unread-count store across the app/widget without a separate
+      # framework — single file, simple build phase.
+      - path: Brevity/Storage/SharedUnreadStore.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.atrium.brevity.widget
+        PRODUCT_NAME: BrevityWidget
+        INFOPLIST_FILE: BrevityWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: BrevityWidget/BrevityWidget.entitlements
+        SKIP_INSTALL: YES
+        GENERATE_INFOPLIST_FILE: NO
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+        INFOPLIST_KEY_CFBundleDisplayName: "Brevity"
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 
 schemes:
   Brevity:
