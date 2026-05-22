@@ -1,0 +1,120 @@
+name: Brevity
+options:
+  bundleIdPrefix: com.atrium
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+  groupSortPosition: top
+  defaultConfig: Debug
+  xcodeVersion: "26.5"
+  minimumXcodeGenVersion: "2.42.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    GENERATE_INFOPLIST_FILE: NO
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    TARGETED_DEVICE_FAMILY: "1,2"   # iPhone + iPad
+    SUPPORTS_MACCATALYST: NO        # v2.0 will flip
+    SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: "Apple Development"
+
+  configs:
+    Debug:
+      SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG"
+      ENABLE_TESTABILITY: YES
+      ONLY_ACTIVE_ARCH: YES
+    Release:
+      SWIFT_OPTIMIZATION_LEVEL: "-O"
+      SWIFT_COMPILATION_MODE: wholemodule
+      VALIDATE_PRODUCT: YES
+      ENABLE_TESTABILITY: NO
+
+configs:
+  Debug: debug
+  Release: release
+
+targets:
+  Brevity:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+
+    sources:
+      - path: Brevity
+        excludes:
+          - "**/.DS_Store"
+          - "**/*.md"
+      # Source set is expanded as folders fill in Phase 2/3.
+
+    resources:
+      - path: Products.storekit
+        buildPhase: resources
+
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.atrium.brevity
+        PRODUCT_NAME: Brevity
+        INFOPLIST_FILE: Brevity/App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Brevity/App/Brevity.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+        SUPPORTS_MACCATALYST: NO
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIStatusBarStyle: UIStatusBarStyleDefault
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+
+    dependencies: []
+
+  BrevityTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Tests
+        excludes:
+          - "**/.DS_Store"
+    dependencies:
+      - target: Brevity
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.atrium.brevity.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Brevity.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Brevity"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Brevity:
+    build:
+      targets:
+        Brevity: all
+        BrevityTests: [test]
+    run:
+      config: Debug
+      commandLineArguments:
+        "--review-mode": false
+      storeKitConfiguration: Products.storekit
+    test:
+      config: Debug
+      gatherCoverageData: YES
+      targets:
+        - BrevityTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
