@@ -22,6 +22,14 @@ final class ReviewMode {
         }
     }
 
+    #if DEBUG
+    /// Test-only reset hook. Compiled out of Release builds so production code
+    /// cannot accidentally deactivate review mode mid-session.
+    func resetForTesting() {
+        isActive = false
+    }
+    #endif
+
     /// Phase 2 will populate this with the bundled `DemoEmails.json` dataset.
     /// Kept as a placeholder in Phase 1 so the launch-argument plumbing is real
     /// and testable from day one.
