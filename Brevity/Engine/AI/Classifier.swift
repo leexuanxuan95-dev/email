@@ -22,42 +22,59 @@ struct MailClassifier: Sendable {
     // MARK: - Keyword rules
 
     private func keywordHit(_ blob: String) -> MailCategory? {
-        // Travel: explicit keywords + boarding pass / itinerary contexts
+        // Order matters: more specific patterns checked first. Travel must
+        // beat Receipt for "Your boarding pass receipt" mails.
+
+        // Travel: airline / hotel / rideshare cues, plus airport-code patterns
         if containsAny(blob, of: [
-            "boarding pass", "itinerary", "flight booking", "reservation confirmation",
-            "hotel booking", "airbnb booking", "departure ", "arrival ",
-            "check-in", "checkin",
+            "boarding pass", "itinerary", "flight booking", "reservation confirmed",
+            "reservation confirmation", "hotel booking", "your stay", "airbnb",
+            "rental confirmation", "departure", "arrival", "gate change",
+            "check-in opens", "check-in is now open", "flight number",
         ]) { return .travel }
 
-        // Receipt: invoices, payment notifications, etc.
+        // Receipt: invoices, payment notifications, order confirmations
         if containsAny(blob, of: [
-            "your receipt", "your invoice", "payment received", "order #",
-            "order confirmation", "thanks for your purchase", "thank you for your order",
-            "your statement is ready", "transaction details",
+            "your receipt", "your invoice", "payment received", "payment of $",
+            "order #", "order confirmation", "thanks for your purchase",
+            "thank you for your order", "your statement is ready",
+            "transaction details", "charged $", "amount charged", "refund issued",
+            "subtotal:", "total: $", "billing summary",
         ]) { return .receipt }
 
-        // Promotion: explicit marketing keywords
+        // Notification: system / utility / security mail
         if containsAny(blob, of: [
-            "% off", "% discount", "save up to", "limited time", "sale ends",
-            "exclusive offer", "promo code", "best deals", "unsubscribe",
-        ]) { return .promotion }
-
-        // Notification: system / utility mail
-        if containsAny(blob, of: [
-            "verification code", "verify your", "reset your password", "password was reset",
-            "we noticed a new sign-in", "alert:", "security alert", "your code is",
-            "two-factor", "2fa",
+            "verification code", "verify your", "reset your password",
+            "password was reset", "we noticed a new sign-in", "alert:",
+            "security alert", "your code is", "two-factor", "2fa",
+            "sign-in attempt", "magic link", "one-time code", "your otp",
+            "system status", "scheduled maintenance",
         ]) { return .notification }
 
-        // Social: known social/network domains
+        // Promotion: marketing keywords (broader than the notification set)
         if containsAny(blob, of: [
-            "tagged you in", "mentioned you", "sent you a message", "wants to connect",
-            "new follower", "liked your", "commented on your", "@facebook.com",
+            "% off", "% discount", "save up to", "limited time", "sale ends",
+            "exclusive offer", "promo code", "best deals", "free shipping",
+            "ends tonight", "while supplies last", "shop now", "new collection",
+            "extra 10%", "extra 15%", "extra 20%", "for a limited time",
+        ]) || (blob.contains("unsubscribe") && blob.contains("sale")) {
+            return .promotion
+        }
+
+        // Social: known social/network mentions
+        if containsAny(blob, of: [
+            "tagged you in", "mentioned you", "sent you a message",
+            "wants to connect", "new follower", "started following",
+            "liked your", "commented on your", "@facebook.com",
             "@linkedin.com", "@twitter.com", "@x.com", "@instagram.com",
+            "@meta.com", "@threads.net", "@reddit.com",
         ]) { return .social }
 
-        // Communication: explicit reply / forward markers
-        if containsAny(blob, of: ["re: ", "fw: ", "fwd: "]) { return .communication }
+        // Communication: explicit reply / forward markers and meeting-prep cues
+        if containsAny(blob, of: ["re: ", "fw: ", "fwd: "]) ||
+           (blob.contains("agenda") && blob.contains("meeting")) {
+            return .communication
+        }
         return nil
     }
 

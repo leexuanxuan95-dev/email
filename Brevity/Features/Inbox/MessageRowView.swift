@@ -1,32 +1,39 @@
 import SwiftUI
 
+/// One row in the inbox / search list. Visual hierarchy:
+///   - colored avatar circle (sender initial; color from category)
+///   - sender name (bold) and timestamp (caption, secondary)
+///   - subject (semibold if unread)
+///   - body preview (two lines, secondary)
+///   - chips row (category, tracker count, ICS invite, star)
 struct MessageRowView: View {
     let message: DemoMessage
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            // Unread dot
-            Circle()
-                .fill(message.isRead ? Color.clear : Color.accentColor)
-                .frame(width: 8, height: 8)
-                .padding(.top, 8)
+            avatar
 
             VStack(alignment: .leading, spacing: 4) {
-                HStack {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(message.from.name ?? message.from.address)
-                        .font(.headline)
+                        .font(.subheadline.weight(message.isRead ? .medium : .semibold))
                         .lineLimit(1)
+                    if !message.isRead {
+                        Circle()
+                            .fill(Color.accentColor)
+                            .frame(width: 6, height: 6)
+                    }
                     Spacer()
                     Text(relativeDate(message.date))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(.tertiary)
                 }
                 Text(message.subject)
-                    .font(.subheadline)
-                    .fontWeight(message.isRead ? .regular : .semibold)
+                    .font(.subheadline.weight(message.isRead ? .regular : .semibold))
+                    .foregroundStyle(.primary)
                     .lineLimit(1)
                 Text(message.plainBody)
-                    .font(.subheadline)
+                    .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
 
@@ -37,16 +44,14 @@ struct MessageRowView: View {
                             .labelStyle(.titleAndIcon)
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(.purple)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
+                            .padding(.horizontal, 6).padding(.vertical, 2)
                             .background(Color.purple.opacity(0.12), in: Capsule())
                     }
                     if message.hasICS == true {
                         Label("Invite", systemImage: "calendar")
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(.orange)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
+                            .padding(.horizontal, 6).padding(.vertical, 2)
                             .background(Color.orange.opacity(0.12), in: Capsule())
                     }
                     Spacer()
@@ -57,9 +62,44 @@ struct MessageRowView: View {
                     }
                 }
                 .labelStyle(.titleAndIcon)
+                .padding(.top, 2)
             }
         }
         .padding(.vertical, 6)
+    }
+
+    private var avatar: some View {
+        ZStack {
+            Circle()
+                .fill(LinearGradient(colors: [avatarColor.opacity(0.85), avatarColor],
+                                     startPoint: .topLeading,
+                                     endPoint: .bottomTrailing))
+            Text(avatarInitial)
+                .font(.headline.weight(.semibold))
+                .foregroundStyle(.white)
+        }
+        .frame(width: 38, height: 38)
+        .overlay(
+            Circle()
+                .stroke(Color.white.opacity(0.4), lineWidth: 0.5)
+        )
+    }
+
+    private var avatarInitial: String {
+        let source = message.from.name ?? message.from.address
+        return source.first.map { String($0).uppercased() } ?? "?"
+    }
+
+    private var avatarColor: Color {
+        switch message.category {
+        case .communication: .blue
+        case .notification: .indigo
+        case .promotion: .pink
+        case .receipt: .green
+        case .travel: .orange
+        case .social: .teal
+        case .other: Color(.systemGray)
+        }
     }
 
     private func relativeDate(_ date: Date) -> String {
@@ -74,11 +114,11 @@ struct CategoryChip: View {
 
     var body: some View {
         Text(category.displayName)
-            .font(.caption2.weight(.medium))
+            .font(.caption2.weight(.semibold))
             .foregroundStyle(color)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(color.opacity(0.12), in: Capsule())
+            .background(color.opacity(0.14), in: Capsule())
     }
 
     private var color: Color {
@@ -89,7 +129,7 @@ struct CategoryChip: View {
         case .receipt: .green
         case .travel: .orange
         case .social: .teal
-        case .other: .secondary
+        case .other: Color.gray
         }
     }
 }

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @Environment(AppRouter.self) private var router
     @State private var entitlements = EntitlementsStore.shared
     @State private var paywallOpen = false
 
@@ -53,6 +54,11 @@ struct SettingsView: View {
                     } label: {
                         Label("Swipe gestures", systemImage: "hand.draw")
                     }
+                    NavigationLink {
+                        AppearanceSettingsView()
+                    } label: {
+                        Label("Appearance", systemImage: "paintbrush")
+                    }
                 }
 
                 Section("Writing") {
@@ -60,6 +66,14 @@ struct SettingsView: View {
                         TemplatesView()
                     } label: {
                         Label("Templates", systemImage: "doc.text")
+                    }
+                }
+
+                Section("Automation") {
+                    NavigationLink {
+                        MailRulesView()
+                    } label: {
+                        Label("Mail rules", systemImage: "wand.and.rays")
                     }
                 }
 
@@ -78,6 +92,11 @@ struct SettingsView: View {
                     }
                     Link(destination: URL(string: "https://leexuanxuan95-dev.github.io/brevity/support.html")!) {
                         Label("Support", systemImage: "questionmark.circle")
+                    }
+                    NavigationLink {
+                        DiagnosticsView()
+                    } label: {
+                        Label("Diagnostics", systemImage: "stethoscope")
                     }
                 }
 
@@ -98,6 +117,12 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .sheet(isPresented: $paywallOpen) {
                 PaywallView(context: .settings)
+            }
+            .onAppear {
+                if router.screenshotForcesPaywall {
+                    router.screenshotForcesPaywall = false
+                    paywallOpen = true
+                }
             }
         }
     }

@@ -5,6 +5,7 @@ struct BrevityApp: App {
     @State private var router = AppRouter()
     @State private var storeKit = StoreKitController.shared
     @State private var entitlements = EntitlementsStore.shared
+    @AppStorage("brevity.appearance") private var appearanceRaw: String = AppearanceMode.system.rawValue
 
     init() {
         ReviewMode.shared.activateIfRequested(arguments: CommandLine.arguments)
@@ -14,7 +15,7 @@ struct BrevityApp: App {
         WindowGroup {
             RootView()
                 .environment(router)
-                .preferredColorScheme(nil)
+                .preferredColorScheme(AppearanceMode(rawValue: appearanceRaw)?.colorScheme)
                 .task {
                     await storeKit.loadProducts()
                     entitlements.refresh(from: storeKit.purchasedProductIDs)
