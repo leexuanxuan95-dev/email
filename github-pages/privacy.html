@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Brevity — Privacy Policy</title>
+<style>
+:root { color-scheme: light dark; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro", system-ui, sans-serif; line-height: 1.6; color: #1c1c1e; background: #fff; }
+@media (prefers-color-scheme: dark) { body { color: #f2f2f7; background: #000; } a { color: #b4bef8; } }
+.container { max-width: 720px; margin: 0 auto; padding: 48px 24px; }
+h1 { font-size: 2rem; margin-top: 0; }
+h2 { margin-top: 32px; font-size: 1.25rem; }
+p, li { color: inherit; }
+ul { padding-left: 1.25rem; }
+.updated { color: #8e8e93; font-size: 0.9rem; }
+a { color: #3A3F73; }
+nav { font-size: 0.9rem; }
+nav a { margin-right: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<nav><a href="index.html">← Home</a></nav>
+
+<h1>Privacy Policy</h1>
+<p class="updated">Last updated: 22 May 2026</p>
+
+<p>Brevity is a multi-account email client built on the principle that your email belongs on your phone. This policy describes what Brevity does — and does not — do with your data.</p>
+
+<h2>1. The short version</h2>
+<ul>
+  <li>Brevity has <strong>no backend servers</strong>. We do not operate any service that handles your email.</li>
+  <li>Brevity contains <strong>no analytics, no advertising, and no third-party SDKs</strong>. The compiled binary links only Apple system frameworks. You can verify this with <code>otool -L Brevity.app/Brevity</code>.</li>
+  <li>Brevity's App Privacy label declares <strong>Data Not Collected</strong> in every category.</li>
+  <li>All AI summarization and reply generation runs <strong>on your device</strong> using Apple's Foundation Models (iOS 26+) or NaturalLanguage framework (iOS 17–25). No mail content is ever transmitted to Brevity or any third party for AI processing.</li>
+</ul>
+
+<h2>2. What data Brevity processes</h2>
+
+<p>To work as an email client, Brevity needs to read and write your email. It does so by connecting <strong>directly to your chosen mail provider</strong> using the standard protocols those providers expose:</p>
+<ul>
+  <li><strong>IMAP and SMTP</strong> over TLS for iCloud Mail, generic IMAP servers, and Yahoo Mail.</li>
+  <li><strong>Gmail OAuth 2.0</strong> via Apple's <code>ASWebAuthenticationSession</code> for Gmail accounts. Brevity never sees your Google password.</li>
+  <li><strong>Outlook / Office 365 OAuth 2.0</strong> via the same Apple-provided web session for Microsoft accounts (post-launch update).</li>
+</ul>
+
+<p>Mail content and account metadata are cached locally in an iOS App Group container protected with <code>NSFileProtectionComplete</code> (encrypted at rest, accessible only when the device is unlocked).</p>
+
+<p>OAuth tokens and IMAP app passwords are stored in the iOS Keychain with accessibility <code>kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly</code> — they never leave your device and never sync to iCloud Keychain.</p>
+
+<h2>3. What data Brevity does NOT collect</h2>
+<ul>
+  <li>We do not collect your IP address, device ID, advertising ID, or any other identifier.</li>
+  <li>We do not collect crash reports through any third-party service. Apple's MetricKit (opt-in via Settings → Privacy → Analytics) is the only telemetry path, and Apple — not Brevity — handles it.</li>
+  <li>We do not collect or process the content of any email for any purpose other than rendering it for you locally on your device.</li>
+  <li>We do not have user accounts. There is no "sign up" or "sign in to Brevity".</li>
+</ul>
+
+<h2>4. Permissions Brevity requests</h2>
+<p>Each permission is requested only when the user invokes a feature that needs it, and the full reason is shown to the user:</p>
+<ul>
+  <li><strong>Contacts</strong> — to match email addresses to your contacts for display names and avatars in the inbox. Your contacts are never sent off your device.</li>
+  <li><strong>Camera</strong> — only when you attach a photo to a draft.</li>
+  <li><strong>Photos</strong> — only when you pick a photo to attach or save an attachment.</li>
+  <li><strong>Calendar</strong> — when you accept a meeting invite from an email. No automatic scans take place.</li>
+  <li><strong>Face ID</strong> — to optionally lock the app.</li>
+</ul>
+
+<h2>5. Tracker pixel shield</h2>
+<p>Brevity ships an embedded list of about 200 known tracking-pixel hosts (derived from the public-domain EasyPrivacy list) and a 1×1 pixel detector. These lists run locally — we do not call any remote service for tracker classification, and we do not log which pixels were blocked.</p>
+
+<h2>6. Subscriptions</h2>
+<p>Brevity Pro and Pro+ are handled by Apple's StoreKit. Apple — not Brevity — receives your payment information. We do not store or process payment data.</p>
+
+<h2>7. Children</h2>
+<p>Brevity is not directed at children under 13. We do not knowingly collect any data from children.</p>
+
+<h2>8. Changes to this policy</h2>
+<p>If we make material changes to this policy in a future app update, the in-app About screen will link to a new dated copy. The "Last updated" date at the top of this page reflects the current version.</p>
+
+<h2>9. Contact</h2>
+<p>If you have any questions about this policy, email <a href="mailto:jasperabundant@gmail.com">jasperabundant@gmail.com</a>.</p>
+
+</div>
+</body>
+</html>

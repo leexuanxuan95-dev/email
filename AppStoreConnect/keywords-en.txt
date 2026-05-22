@@ -1,0 +1,1 @@
+email,inbox,gmail,outlook,imap,private,no ads,ai,summary,snooze,send later,tracker,offline

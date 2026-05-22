@@ -1,21 +1,26 @@
 import SwiftUI
+import StoreKit
 
-/// Phase-3 scaffold paywall. Layout is App Review-ready:
-/// • Close button is a 44×44 pt X visible at t=0 top-right (BRIEF §6 / CONCEPT §11).
-/// • Annual plan is preselected; monthly accessible via the segmented control.
-/// • Restore Purchases button always visible.
-/// • No countdown timer. No artificial urgency.
-/// • Free-trial copy clearly states "Free for 7 / 14 days, then $X / month".
-///
-/// Phase 4 wires the actual StoreKit purchase + restore flow; here the
-/// buttons are inert except for the local-only "preview tier" debug switch.
+/// App-Review-ready subscription paywall. Five placement contexts route here
+/// (Settings, locked feature, account limit), but layout + StoreKit wiring
+/// are shared. Rules per BRIEF §6 and CONCEPT §11 anti-pattern list:
+/// • 44 × 44 pt close X visible at t = 0 in the top-leading toolbar slot.
+/// • Annual plan pre-selected (it's the better value); monthly accessible.
+/// • Restore Purchases always visible at the bottom.
+/// • Plain-English trial copy: "7 days free, then $X / year". No artificial
+///   urgency. No countdown timer. No confetti.
 struct PaywallView: View {
     let context: PaywallContext
 
     @Environment(\.dismiss) private var dismiss
     @State private var entitlements = EntitlementsStore.shared
+    @State private var storeKit = StoreKitController.shared
     @State private var selectedTier: EntitlementsStore.Tier = .pro
     @State private var annual: Bool = true
+    @State private var purchasing = false
+    @State private var restoring = false
+    @State private var errorMessage: String?
+    @State private var successDismissTimer: Task<Void, Never>?
 
     var body: some View {
         NavigationStack {
@@ -28,33 +33,9 @@ struct PaywallView: View {
                     tierToggle
                     plans
 
-                    Button {
-                        // Phase 4: kick off StoreKit purchase. For Phase 3 we
-                        // simulate by setting the in-memory tier so the user
-                        // can keep exercising the gated surfaces.
-                        #if DEBUG
-                        entitlements.setTierForPreview(selectedTier)
-                        #endif
-                        dismiss()
-                    } label: {
-                        Text(ctaText)
-                            .font(.headline)
-                            .frame(maxWidth: .infinity, minHeight: 50)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .padding(.horizontal, 16)
+                    cta
 
-                    HStack(spacing: 16) {
-                        Button("Restore Purchases") {
-                            // Phase 4: StoreKit AppStore.sync()
-                        }
-                        Link("Terms", destination: URL(string: "https://leexuanxuan95-dev.github.io/brevity/eula.html")!)
-                        Link("Privacy", destination: URL(string: "https://leexuanxuan95-dev.github.io/brevity/privacy.html")!)
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .padding(.bottom, 16)
+                    bottomLinks
                 }
                 .padding(.top, 8)
             }
@@ -72,15 +53,30 @@ struct PaywallView: View {
                     .accessibilityLabel("Close")
                 }
             }
+            .alert("Couldn't complete purchase",
+                   isPresented: Binding(get: { errorMessage != nil },
+                                        set: { if !$0 { errorMessage = nil } })) {
+                Button("OK") { errorMessage = nil }
+            } message: {
+                Text(errorMessage ?? "")
+            }
             .onAppear {
                 if context.requiredTier == .proPlus {
                     selectedTier = .proPlus
                 }
+                Task {
+                    if !storeKit.isLoaded {
+                        await storeKit.loadProducts()
+                    }
+                }
+            }
+            .onDisappear {
+                successDismissTimer?.cancel()
             }
         }
     }
 
-    // MARK: - Sections
+    // MARK: - Header
 
     private var header: some View {
         VStack(spacing: 12) {
@@ -99,6 +95,120 @@ struct PaywallView: View {
                 .padding(.horizontal, 32)
         }
     }
+
+    // MARK: - Benefits
+
+    private var benefits: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            BenefitRow(icon: "sparkles", title: "On-device AI summary & reply")
+            BenefitRow(icon: "clock", title: "Snooze and Send Later")
+            BenefitRow(icon: "shield.lefthalf.filled", title: "Tracker pixels blocked")
+            BenefitRow(icon: "magnifyingglass", title: "Cross-account search")
+            BenefitRow(icon: "tray.2", title: "Up to 3 accounts on Pro, unlimited on Pro+")
+            if selectedTier == .proPlus {
+                BenefitRow(icon: "applewatch", title: "Apple Watch quick reply (Pro+)")
+                BenefitRow(icon: "wand.and.rays", title: "Local mail rules (Pro+)")
+            }
+        }
+        .padding(.horizontal, 24)
+    }
+
+    // MARK: - Tier toggle
+
+    private var tierToggle: some View {
+        Picker("Tier", selection: $selectedTier) {
+            Text("Pro").tag(EntitlementsStore.Tier.pro)
+            Text("Pro+").tag(EntitlementsStore.Tier.proPlus)
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal, 16)
+    }
+
+    // MARK: - Plans
+
+    private var plans: some View {
+        VStack(spacing: 10) {
+            PlanCard(
+                title: planTitle(annual: true),
+                product: product(forAnnual: true),
+                trialText: trialText(annual: true),
+                savings: "Save 50% vs monthly",
+                selected: annual
+            ) { annual = true }
+
+            PlanCard(
+                title: planTitle(annual: false),
+                product: product(forAnnual: false),
+                trialText: trialText(annual: false),
+                savings: nil,
+                selected: !annual
+            ) { annual = false }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    // MARK: - CTA
+
+    private var cta: some View {
+        VStack(spacing: 4) {
+            Button {
+                Task { await runPurchase() }
+            } label: {
+                ZStack {
+                    if purchasing {
+                        ProgressView()
+                            .tint(.white)
+                    } else {
+                        Text(ctaText)
+                            .font(.headline)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 50)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .padding(.horizontal, 16)
+            .disabled(purchasing || selectedProduct == nil)
+
+            if !storeKit.isLoaded {
+                Text("Loading prices…")
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+            }
+        }
+    }
+
+    // MARK: - Bottom links
+
+    private var bottomLinks: some View {
+        VStack(spacing: 8) {
+            Button {
+                Task { await runRestore() }
+            } label: {
+                if restoring {
+                    HStack(spacing: 6) {
+                        ProgressView().controlSize(.small)
+                        Text("Restoring…")
+                    }
+                } else {
+                    Text("Restore Purchases")
+                }
+            }
+            .font(.callout)
+            .disabled(restoring)
+
+            HStack(spacing: 16) {
+                Link("Terms", destination: URL(string: "https://leexuanxuan95-dev.github.io/brevity/eula.html")!)
+                Link("Privacy", destination: URL(string: "https://leexuanxuan95-dev.github.io/brevity/privacy.html")!)
+                Link("Support", destination: URL(string: "https://leexuanxuan95-dev.github.io/brevity/support.html")!)
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .padding(.bottom, 16)
+        }
+    }
+
+    // MARK: - Subhead copy
 
     private var subhead: String {
         switch context {
@@ -132,78 +242,80 @@ struct PaywallView: View {
         }
     }
 
-    private var benefits: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            BenefitRow(icon: "sparkles", title: "On-device AI summary & reply")
-            BenefitRow(icon: "clock", title: "Snooze and Send Later")
-            BenefitRow(icon: "shield.lefthalf.filled", title: "Tracker pixels blocked")
-            BenefitRow(icon: "magnifyingglass", title: "Cross-account search")
-            BenefitRow(icon: "tray.2", title: "Up to 3 accounts on Pro, unlimited on Pro+")
-            if selectedTier == .proPlus {
-                BenefitRow(icon: "applewatch", title: "Apple Watch quick reply (Pro+)")
-                BenefitRow(icon: "wand.and.rays", title: "Local mail rules (Pro+)")
-            }
-        }
-        .padding(.horizontal, 24)
+    // MARK: - Product lookup
+
+    private func planTitle(annual: Bool) -> String {
+        let tierName = selectedTier == .pro ? "Pro" : "Pro+"
+        let cadence = annual ? "Annual" : "Monthly"
+        return "\(tierName) — \(cadence)"
     }
 
-    private var tierToggle: some View {
-        Picker("Tier", selection: $selectedTier) {
-            Text("Pro").tag(EntitlementsStore.Tier.pro)
-            Text("Pro+").tag(EntitlementsStore.Tier.proPlus)
-        }
-        .pickerStyle(.segmented)
-        .padding(.horizontal, 16)
-    }
-
-    private var plans: some View {
-        VStack(spacing: 10) {
-            PlanCard(
-                title: annualLabel,
-                price: priceText(annual: true),
-                trial: trialText,
-                savings: selectedTier == .pro ? "Save 50% vs monthly" : "Save 50% vs monthly",
-                selected: annual
-            ) {
-                annual = true
-            }
-            PlanCard(
-                title: monthlyLabel,
-                price: priceText(annual: false),
-                trial: trialText,
-                savings: nil,
-                selected: !annual
-            ) {
-                annual = false
-            }
-        }
-        .padding(.horizontal, 16)
-    }
-
-    // MARK: - Plan labels
-
-    private var annualLabel: String { selectedTier == .pro ? "Pro — Annual" : "Pro+ — Annual" }
-    private var monthlyLabel: String { selectedTier == .pro ? "Pro — Monthly" : "Pro+ — Monthly" }
-
-    private func priceText(annual: Bool) -> String {
+    private func productID(annual: Bool) -> String {
         switch (selectedTier, annual) {
-        case (.pro, true): return "$29.99 / year"
-        case (.pro, false): return "$4.99 / month"
-        case (.proPlus, true): return "$59.99 / year"
-        case (.proPlus, false): return "$9.99 / month"
-        case (.free, _): return ""
+        case (.pro, true):     return "com.atrium.brevity.pro.annual"
+        case (.pro, false):    return "com.atrium.brevity.pro.monthly"
+        case (.proPlus, true): return "com.atrium.brevity.proplus.annual"
+        case (.proPlus, false): return "com.atrium.brevity.proplus.monthly"
+        case (.free, _):       return ""
         }
     }
 
-    private var trialText: String {
-        selectedTier == .pro ? "7 days free, then" : "14 days free, then"
+    private func product(forAnnual annual: Bool) -> Product? {
+        storeKit.products[productID(annual: annual)]
+    }
+
+    private var selectedProduct: Product? {
+        storeKit.products[productID(annual: annual)]
+    }
+
+    private func trialText(annual: Bool) -> String {
+        let days = selectedTier == .pro ? 7 : 14
+        return "\(days) days free, then"
     }
 
     private var ctaText: String {
+        let days = selectedTier == .pro ? 7 : 14
         let tier = selectedTier == .pro ? "Pro" : "Pro+"
-        return "Start \(selectedTier == .pro ? "7-day" : "14-day") free trial — \(tier)"
+        return "Start \(days)-day free trial — \(tier)"
+    }
+
+    // MARK: - Actions
+
+    private func runPurchase() async {
+        guard let product = selectedProduct else { return }
+        purchasing = true
+        defer { purchasing = false }
+        let result = await storeKit.purchase(product)
+        switch result {
+        case .success:
+            successDismissTimer = Task {
+                try? await Task.sleep(for: .milliseconds(500))
+                if !Task.isCancelled { dismiss() }
+            }
+        case .userCancelled:
+            break
+        case .pending:
+            errorMessage = "Purchase is pending approval. You'll get access as soon as it's approved."
+        case .failed(let reason):
+            errorMessage = reason
+        }
+    }
+
+    private func runRestore() async {
+        restoring = true
+        defer { restoring = false }
+        let ok = await storeKit.restore()
+        if !ok {
+            errorMessage = storeKit.lastError ?? "Couldn't restore."
+        } else if entitlements.tier > .free {
+            dismiss()
+        } else {
+            errorMessage = "No previous purchases found on this Apple ID."
+        }
     }
 }
+
+// MARK: - Atoms
 
 private struct BenefitRow: View {
     let icon: String
@@ -214,8 +326,7 @@ private struct BenefitRow: View {
             Image(systemName: icon)
                 .foregroundStyle(Color.accentColor)
                 .frame(width: 24)
-            Text(title)
-                .font(.callout)
+            Text(title).font(.callout)
             Spacer()
         }
     }
@@ -223,8 +334,8 @@ private struct BenefitRow: View {
 
 private struct PlanCard: View {
     let title: String
-    let price: String
-    let trial: String
+    let product: Product?
+    let trialText: String
     let savings: String?
     let selected: Bool
     let onTap: () -> Void
@@ -246,16 +357,23 @@ private struct PlanCard: View {
                                 .background(Color.green, in: Capsule())
                         }
                     }
-                    Text("\(trial) \(price)")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    if let product {
+                        Text("\(trialText) \(product.displayPrice)")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("Loading…")
+                            .font(.subheadline)
+                            .foregroundStyle(.tertiary)
+                    }
                 }
                 Spacer()
             }
             .padding(16)
             .background(
                 RoundedRectangle(cornerRadius: 14)
-                    .stroke(selected ? Color.accentColor : Color.secondary.opacity(0.3), lineWidth: selected ? 2 : 1)
+                    .stroke(selected ? Color.accentColor : Color.secondary.opacity(0.3),
+                            lineWidth: selected ? 2 : 1)
             )
             .contentShape(RoundedRectangle(cornerRadius: 14))
         }

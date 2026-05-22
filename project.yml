@@ -82,6 +82,17 @@ targets:
         embed: true
         codeSign: true
 
+    preBuildScripts:
+      - name: Anti-dark-pattern check
+        script: |
+          "$SRCROOT/Scripts/check_paywall.sh"
+        basedOnDependencyAnalysis: false
+        runOnlyWhenInstalling: false
+        inputFiles:
+          - $(SRCROOT)/Brevity/Features/Paywall/PaywallView.swift
+          - $(SRCROOT)/Scripts/check_paywall.sh
+        outputFiles: []
+
   BrevityTests:
     type: bundle.unit-test
     platform: iOS
@@ -90,6 +101,11 @@ targets:
       - path: Tests
         excludes:
           - "**/.DS_Store"
+      # SKTestSession looks up the .storekit configuration file inside the
+      # test bundle by name; without this entry every StoreKit test fails
+      # with `SKTestErrorDomain Code=4 "File not found"`.
+      - path: Products.storekit
+        buildPhase: resources
     dependencies:
       - target: Brevity
     settings:
@@ -139,6 +155,7 @@ schemes:
     test:
       config: Debug
       gatherCoverageData: YES
+      storeKitConfiguration: Products.storekit
       targets:
         - BrevityTests
     profile:
