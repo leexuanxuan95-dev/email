@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Brevity — Support</title>
+<style>
+:root { color-scheme: light dark; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro", system-ui, sans-serif; line-height: 1.6; color: #1c1c1e; background: #fff; }
+@media (prefers-color-scheme: dark) { body { color: #f2f2f7; background: #000; } a { color: #b4bef8; } details { background: #1c1c1e; } }
+.container { max-width: 720px; margin: 0 auto; padding: 48px 24px; }
+h1 { font-size: 2rem; margin-top: 0; }
+h2 { margin-top: 32px; font-size: 1.25rem; }
+details {
+  padding: 14px 18px;
+  background: #f2f2f7;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+details summary { cursor: pointer; font-weight: 600; }
+details > p { margin: 8px 0 0; }
+a { color: #3A3F73; }
+nav { font-size: 0.9rem; }
+nav a { margin-right: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<nav><a href="index.html">← Home</a></nav>
+
+<h1>Support</h1>
+<p>Need help? Email <a href="mailto:jasperabundant@gmail.com">jasperabundant@gmail.com</a> and we'll respond within 48 hours.</p>
+
+<h2>Common questions</h2>
+
+<details>
+  <summary>Does Brevity send my email to a server?</summary>
+  <p>No. Brevity connects directly to your mail provider (Gmail / iCloud / Outlook / IMAP) using standard protocols over TLS. There is no Brevity-operated backend in the loop. The AI summary and reply generation run on your device using Apple's Foundation Models — not on a cloud LLM.</p>
+</details>
+
+<details>
+  <summary>Why does the free tier only allow one account?</summary>
+  <p>Brevity has zero ongoing operating costs, so we can't subsidize multi-account use indefinitely. One account is free forever with no watermark, no inbox cap, and no ads. Pro adds two more accounts; Pro+ removes the limit.</p>
+</details>
+
+<details>
+  <summary>How do I add a Gmail account?</summary>
+  <p>Settings → Mail accounts → Add Account → Gmail. A Google-hosted sign-in sheet appears (provided by Apple's ASWebAuthenticationSession). Brevity never sees your Google password.</p>
+</details>
+
+<details>
+  <summary>I get "App password required" for iCloud Mail.</summary>
+  <p>iCloud Mail with two-factor authentication (the default) requires an app-specific password. Go to appleid.apple.com → Sign-In and Security → App-Specific Passwords → Generate, then paste it into Brevity's iCloud setup screen.</p>
+</details>
+
+<details>
+  <summary>Why is AI summary unavailable on my device?</summary>
+  <p>The on-device language model (Apple Foundation Models) is available on iOS 26+ on devices with sufficient memory. On iOS 17 through 25, Brevity falls back to deterministic extractive summarization using Apple's NaturalLanguage framework — still on-device, still free.</p>
+</details>
+
+<details>
+  <summary>How do I cancel a subscription?</summary>
+  <p>Settings → [your Apple ID at the top] → Subscriptions → Brevity → Cancel Subscription. Apple — not Brevity — manages the cancellation flow. Cancelling stops the next renewal; you keep Pro / Pro+ until the end of the current paid period.</p>
+</details>
+
+<details>
+  <summary>How do I restore a subscription on a new device?</summary>
+  <p>Tap "Restore Purchases" at the bottom of any paywall screen, or Settings → Brevity Pro → Restore Purchases. You must be signed in to the same Apple ID that purchased the subscription.</p>
+</details>
+
+<details>
+  <summary>The tracker shield blocked a normal image.</summary>
+  <p>Settings → Tracker shield → switch to "Ask each message" or "Allow all". You can also tap the small "load images" link on a specific message to whitelist it for that one render.</p>
+</details>
+
+<details>
+  <summary>Push notifications for Gmail are slow.</summary>
+  <p>Gmail's real-time push API requires a backend service that Brevity (by design) does not operate. We rely on IMAP IDLE while the app is open, plus iOS background refresh every ~15 minutes when backgrounded. If you need instant Gmail push, use Apple Mail in parallel; iOS will fire the notification.</p>
+</details>
+
+<details>
+  <summary>How is the AI summary generated?</summary>
+  <p>On iOS 26+: Apple's on-device Foundation Models with a deterministic prompt asking for a 3-sentence summary, no preamble, no invented facts. On older iOS: NaturalLanguage word embeddings + TextRank sentence ranking pick the 3 most central sentences from the message. Both paths run entirely on your phone.</p>
+</details>
+
+</div>
+</body>
+</html>
