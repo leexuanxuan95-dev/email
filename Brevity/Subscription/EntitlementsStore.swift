@@ -77,19 +77,19 @@ final class EntitlementsStore {
     /// Connect at submission time. Source of truth lives here so the
     /// controller, paywall, and test suite all read the same list.
     static let productIDs: [String] = [
-        "com.atrium.brevity.pro.monthly",
-        "com.atrium.brevity.pro.annual",
-        "com.atrium.brevity.proplus.monthly",
-        "com.atrium.brevity.proplus.annual",
+        "app.brevity.pro.monthly",
+        "app.brevity.pro.annual",
+        "app.brevity.proplus.monthly",
+        "app.brevity.proplus.annual",
     ]
 
     static let proProductIDs: Set<String> = [
-        "com.atrium.brevity.pro.monthly",
-        "com.atrium.brevity.pro.annual",
+        "app.brevity.pro.monthly",
+        "app.brevity.pro.annual",
     ]
     static let proPlusProductIDs: Set<String> = [
-        "com.atrium.brevity.proplus.monthly",
-        "com.atrium.brevity.proplus.annual",
+        "app.brevity.proplus.monthly",
+        "app.brevity.proplus.annual",
     ]
 
     private init() {}

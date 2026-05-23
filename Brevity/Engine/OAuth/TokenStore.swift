@@ -3,7 +3,7 @@ import Security
 
 /// Keychain-backed storage for OAuth refresh + access tokens and IMAP/SMTP
 /// passwords. Each entry is keyed by `(service, account)` where service is
-/// `com.atrium.brevity.<oauth|imap-pw|smtp-pw>` and account is the user's
+/// `app.brevity.<oauth|imap-pw|smtp-pw>` and account is the user's
 /// email address.
 ///
 /// Items use `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` — available
@@ -19,10 +19,10 @@ struct TokenStore {
     }
 
     enum Service: String {
-        case gmailOAuth = "com.atrium.brevity.oauth.gmail"
-        case outlookOAuth = "com.atrium.brevity.oauth.outlook"
-        case imapPassword = "com.atrium.brevity.imap"
-        case smtpPassword = "com.atrium.brevity.smtp"
+        case gmailOAuth = "app.brevity.oauth.gmail"
+        case outlookOAuth = "app.brevity.oauth.outlook"
+        case imapPassword = "app.brevity.imap"
+        case smtpPassword = "app.brevity.smtp"
     }
 
     static func save(service: Service, account: String, payload: Data) throws {

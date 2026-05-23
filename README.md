@@ -23,7 +23,7 @@ pixel mails, 1 ICS invite, 1 oversized HTML mail). The argument is the only
 way to enter review mode — no user-facing setting can trigger it.
 
 ```sh
-xcrun simctl launch booted com.atrium.brevity --review-mode
+xcrun simctl launch booted app.brevity --review-mode
 ```
 
 ## Layout

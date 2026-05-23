@@ -42,14 +42,14 @@ To test:
    Restore Purchases is always visible at the bottom.
 
 8. Four subscription products in one subscription group:
-      com.atrium.brevity.pro.monthly       $4.99/mo  · 7-day free trial
-      com.atrium.brevity.pro.annual        $29.99/yr · 7-day free trial
-      com.atrium.brevity.proplus.monthly   $9.99/mo  · 14-day free trial · family shareable
-      com.atrium.brevity.proplus.annual    $59.99/yr · 14-day free trial · family shareable
+      app.brevity.pro.monthly       $4.99/mo  · 7-day free trial
+      app.brevity.pro.annual        $29.99/yr · 7-day free trial
+      app.brevity.proplus.monthly   $9.99/mo  · 14-day free trial · family shareable
+      app.brevity.proplus.annual    $59.99/yr · 14-day free trial · family shareable
 
 To launch demo mode without TestFlight:
 
-    xcrun simctl launch booted com.atrium.brevity --review-mode
+    xcrun simctl launch booted app.brevity --review-mode
 
 No login is required. No personal data is collected. No mail is uploaded
 anywhere except the user's own mail provider via standard IMAP/SMTP.

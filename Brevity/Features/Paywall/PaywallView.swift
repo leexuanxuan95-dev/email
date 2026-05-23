@@ -252,10 +252,10 @@ struct PaywallView: View {
 
     private func productID(annual: Bool) -> String {
         switch (selectedTier, annual) {
-        case (.pro, true):     return "com.atrium.brevity.pro.annual"
-        case (.pro, false):    return "com.atrium.brevity.pro.monthly"
-        case (.proPlus, true): return "com.atrium.brevity.proplus.annual"
-        case (.proPlus, false): return "com.atrium.brevity.proplus.monthly"
+        case (.pro, true):     return "app.brevity.pro.annual"
+        case (.pro, false):    return "app.brevity.pro.monthly"
+        case (.proPlus, true): return "app.brevity.proplus.annual"
+        case (.proPlus, false): return "app.brevity.proplus.monthly"
         case (.free, _):       return ""
         }
     }

@@ -34,9 +34,9 @@ struct DiagnosticsView: View {
             }
 
             Section("Background tasks") {
-                row("Sync ID", value: "com.atrium.brevity.sync")
-                row("Snooze ID", value: "com.atrium.brevity.snooze")
-                row("Send Later ID", value: "com.atrium.brevity.sendlater")
+                row("Sync ID", value: "app.brevity.sync")
+                row("Snooze ID", value: "app.brevity.snooze")
+                row("Send Later ID", value: "app.brevity.sendlater")
             }
 
             Section("Privacy posture") {

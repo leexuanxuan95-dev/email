@@ -16,11 +16,11 @@ Connect. Each item references the source of truth.
 
 ## Capabilities + Info.plist
 
-- [ ] App Groups: `group.com.atrium.brevity` listed in entitlements (app + widget).
-- [ ] iCloud / CloudKit: `iCloud.com.atrium.brevity` listed.
+- [ ] App Groups: `group.app.brevity` listed in entitlements (app + widget).
+- [ ] iCloud / CloudKit: `iCloud.app.brevity` listed.
 - [ ] Background Modes: `fetch`, `processing`, `remote-notification`.
 - [ ] BGTaskScheduler IDs declared in `BGTaskSchedulerPermittedIdentifiers`:
-      `com.atrium.brevity.sync`, `.sendlater`, `.snooze`.
+      `app.brevity.sync`, `.sendlater`, `.snooze`.
 - [ ] Push: APNs `aps-environment = development` for TestFlight; switch to
       `production` in Release entitlements before App Store push (NOT enabled
       by default in Phase 5 — TestFlight first).
@@ -34,10 +34,10 @@ Connect. Each item references the source of truth.
 Create these 4 subscriptions in one subscription group `brevity_main` before
 upload completes:
 
-- [ ] `com.atrium.brevity.pro.monthly`     — $4.99/mo · 1-week intro free trial (Pay as you go)
-- [ ] `com.atrium.brevity.pro.annual`      — $29.99/yr · 1-week intro free trial
-- [ ] `com.atrium.brevity.proplus.monthly` — $9.99/mo · 2-week intro free trial · Family Shareable
-- [ ] `com.atrium.brevity.proplus.annual`  — $59.99/yr · 2-week intro free trial · Family Shareable
+- [ ] `app.brevity.pro.monthly`     — $4.99/mo · 1-week intro free trial (Pay as you go)
+- [ ] `app.brevity.pro.annual`      — $29.99/yr · 1-week intro free trial
+- [ ] `app.brevity.proplus.monthly` — $9.99/mo · 2-week intro free trial · Family Shareable
+- [ ] `app.brevity.proplus.annual`  — $59.99/yr · 2-week intro free trial · Family Shareable
 
 Pricing reference: `Products.storekit`. The bundled config file is what the
 StoreKit sandbox uses; the App Store Connect record is the source of truth

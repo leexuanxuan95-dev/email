@@ -7,7 +7,7 @@ import Foundation
 /// same suite name.
 enum SharedUnreadStore {
 
-    private static let suiteName = "group.com.atrium.brevity"
+    private static let suiteName = "group.app.brevity"
 
     private enum Key {
         static let unreadCount = "brevity.unreadCount"

@@ -6,7 +6,7 @@ import UIKit
 /// Gmail OAuth 2.0 PKCE flow. Uses `ASWebAuthenticationSession` for the
 /// authorization step — Apple's system-provided web session that shows
 /// Google's consent screen and returns the auth code back to our app via the
-/// custom URL scheme `com.atrium.brevity://oauth/callback`.
+/// custom URL scheme `app.brevity://oauth/callback`.
 ///
 /// The client ID is injected at build time from a `BREVITY_GMAIL_CLIENT_ID`
 /// secrets file (Phase 5 task) — never hardcoded.
@@ -22,7 +22,7 @@ final class GmailOAuth: NSObject {
     }
 
     private let clientID: String
-    private let redirectURI = "com.atrium.brevity://oauth/callback"
+    private let redirectURI = "app.brevity://oauth/callback"
     private let scopes = [
         "https://mail.google.com/",
         "https://www.googleapis.com/auth/userinfo.email",
@@ -84,7 +84,7 @@ final class GmailOAuth: NSObject {
         try await withCheckedThrowingContinuation { (c: CheckedContinuation<URL, any Error>) in
             let session = ASWebAuthenticationSession(
                 url: url,
-                callbackURLScheme: "com.atrium.brevity"
+                callbackURLScheme: "app.brevity"
             ) { callback, error in
                 if let callback {
                     c.resume(returning: callback)

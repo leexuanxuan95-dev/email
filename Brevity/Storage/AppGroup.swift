@@ -3,7 +3,7 @@ import Foundation
 /// Centralized accessors for the App Group container so app, widget, and watch
 /// extension agree on file paths.
 enum AppGroup {
-    static let identifier = "group.com.atrium.brevity"
+    static let identifier = "group.app.brevity"
 
     /// Resolves the App Group container URL. Falls back to the per-app Caches
     /// directory if the entitlement is absent (e.g. unit tests running outside

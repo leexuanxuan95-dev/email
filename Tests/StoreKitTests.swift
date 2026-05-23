@@ -30,7 +30,7 @@ final class StoreKitTests: XCTestCase {
     }
 
     func test_capabilities_proUnlocksProFeatures() {
-        EntitlementsStore.shared.refresh(from: ["com.atrium.brevity.pro.monthly"])
+        EntitlementsStore.shared.refresh(from: ["app.brevity.pro.monthly"])
         XCTAssertTrue(EntitlementsStore.shared.has(.aiSummary))
         XCTAssertTrue(EntitlementsStore.shared.has(.aiReply))
         XCTAssertTrue(EntitlementsStore.shared.has(.snooze))
@@ -48,7 +48,7 @@ final class StoreKitTests: XCTestCase {
     }
 
     func test_capabilities_proPlusUnlocksEverything() {
-        EntitlementsStore.shared.refresh(from: ["com.atrium.brevity.proplus.annual"])
+        EntitlementsStore.shared.refresh(from: ["app.brevity.proplus.annual"])
         for cap in [EntitlementsStore.Capability.aiSummary, .aiReply, .snooze, .sendLater,
                     .trackingShield, .templates, .smartGestures, .crossAccountSearch,
                     .multipleAccounts, .watchApp, .mailRules, .liveActivity,
@@ -62,8 +62,8 @@ final class StoreKitTests: XCTestCase {
     func test_tierUpgrade_proToProPlus_resolvesAsProPlus() {
         // Holding both Pro and Pro+ at once (e.g. mid-upgrade) — highest wins.
         EntitlementsStore.shared.refresh(from: [
-            "com.atrium.brevity.pro.monthly",
-            "com.atrium.brevity.proplus.annual"
+            "app.brevity.pro.monthly",
+            "app.brevity.proplus.annual"
         ])
         XCTAssertEqual(EntitlementsStore.shared.tier, .proPlus)
     }

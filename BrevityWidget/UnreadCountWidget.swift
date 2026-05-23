@@ -2,7 +2,7 @@ import WidgetKit
 import SwiftUI
 
 struct UnreadCountWidget: Widget {
-    let kind: String = "com.atrium.brevity.UnreadCountWidget"
+    let kind: String = "app.brevity.UnreadCountWidget"
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in

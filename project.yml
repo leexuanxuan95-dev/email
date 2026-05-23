@@ -63,7 +63,7 @@ targets:
 
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.atrium.brevity
+        PRODUCT_BUNDLE_IDENTIFIER: app.brevity
         PRODUCT_NAME: Brevity
         INFOPLIST_FILE: Brevity/App/Info.plist
         CODE_SIGN_ENTITLEMENTS: Brevity/App/Brevity.entitlements
@@ -110,7 +110,7 @@ targets:
       - target: Brevity
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.atrium.brevity.tests
+        PRODUCT_BUNDLE_IDENTIFIER: app.brevity.tests
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Brevity.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Brevity"
         BUNDLE_LOADER: "$(TEST_HOST)"
         GENERATE_INFOPLIST_FILE: YES
@@ -131,7 +131,7 @@ targets:
       - path: Brevity/Storage/SharedUnreadStore.swift
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.atrium.brevity.widget
+        PRODUCT_BUNDLE_IDENTIFIER: app.brevity.widget
         PRODUCT_NAME: BrevityWidget
         INFOPLIST_FILE: BrevityWidget/Info.plist
         CODE_SIGN_ENTITLEMENTS: BrevityWidget/BrevityWidget.entitlements

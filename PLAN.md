@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | App name | **Brevity** |
-| Bundle ID | `com.atrium.brevity` |
+| Bundle ID | `app.brevity` |
 | Tagline | Three-sentence email. All your accounts. Nothing in the cloud. |
 | Primary category | Productivity |
 | Secondary category | Business |
@@ -49,10 +49,10 @@ Four product IDs, subscription-only, per BRIEF §1.4. Free tier remains genuinel
 
 | Product ID | Tier | Price | Trial | Subscription group |
 |---|---|---|---|---|
-| `com.atrium.brevity.pro.monthly` | Pro | $4.99 / month | 7 days | `brevity_main` |
-| `com.atrium.brevity.pro.annual` | Pro | $29.99 / year | 7 days | `brevity_main` |
-| `com.atrium.brevity.proplus.monthly` | Pro+ | $9.99 / month | 14 days | `brevity_main` |
-| `com.atrium.brevity.proplus.annual` | Pro+ | $59.99 / year | 14 days | `brevity_main` |
+| `app.brevity.pro.monthly` | Pro | $4.99 / month | 7 days | `brevity_main` |
+| `app.brevity.pro.annual` | Pro | $29.99 / year | 7 days | `brevity_main` |
+| `app.brevity.proplus.monthly` | Pro+ | $9.99 / month | 14 days | `brevity_main` |
+| `app.brevity.proplus.annual` | Pro+ | $59.99 / year | 14 days | `brevity_main` |
 
 All four in one subscription group so Pro ↔ Pro+ is a proper upgrade/downgrade via Apple's group-switching (no double-billing, no re-trial gaming).
 
@@ -93,11 +93,11 @@ To enable in Xcode "Signing & Capabilities" pane before Phase 1 build:
 
 | Capability | Identifier | Reason |
 |---|---|---|
-| App Groups | `group.com.atrium.brevity` | Share Keychain, mail DB, and `.eml` body files between app, widget, watch app |
-| iCloud / CloudKit | `iCloud.com.atrium.brevity` | Pro+ sync of templates, rules, gesture prefs (NOT mail content — mail stays per-account in user's own provider) |
+| App Groups | `group.app.brevity` | Share Keychain, mail DB, and `.eml` body files between app, widget, watch app |
+| iCloud / CloudKit | `iCloud.app.brevity` | Pro+ sync of templates, rules, gesture prefs (NOT mail content — mail stays per-account in user's own provider) |
 | Background Modes | `fetch`, `remote-notification`, `processing` | `BGAppRefreshTask` for incremental sync, `BGProcessingTask` for Send Later wake & Snooze return, remote-notification for APNs silent push from Gmail |
 | Push Notifications | APNs | New-mail notifications for accounts that support push (Gmail Cloud Console-mediated; iCloud Mail push; Outlook push) |
-| Keychain Sharing | `com.atrium.brevity.keychain` | OAuth tokens + IMAP app-passwords shared between app and widget/watch |
+| Keychain Sharing | `app.brevity.keychain` | OAuth tokens + IMAP app-passwords shared between app and widget/watch |
 | Sign in with Apple | — | NOT enabled — app does not require account creation |
 | Associated Domains | `applinks:leexuanxuan95-dev.github.io` | OAuth deep-link callback for Gmail (avoids custom URL scheme race) |
 
@@ -220,7 +220,7 @@ To test:
    always visible.
 
 To launch demo mode without TestFlight:
-   xcrun simctl launch booted com.atrium.brevity --review-mode
+   xcrun simctl launch booted app.brevity --review-mode
 
 No login is required. No personal data is collected. No mail is uploaded
 anywhere except the user's own mail provider via standard IMAP/SMTP.

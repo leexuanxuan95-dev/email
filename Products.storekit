@@ -42,7 +42,7 @@
               "locale" : "en_US"
             }
           ],
-          "productID" : "com.atrium.brevity.pro.monthly",
+          "productID" : "app.brevity.pro.monthly",
           "recurringSubscriptionPeriod" : "P1M",
           "referenceName" : "Brevity Pro Monthly",
           "subscriptionGroupID" : "brevity_main",
@@ -68,7 +68,7 @@
               "locale" : "en_US"
             }
           ],
-          "productID" : "com.atrium.brevity.pro.annual",
+          "productID" : "app.brevity.pro.annual",
           "recurringSubscriptionPeriod" : "P1Y",
           "referenceName" : "Brevity Pro Annual",
           "subscriptionGroupID" : "brevity_main",
@@ -94,7 +94,7 @@
               "locale" : "en_US"
             }
           ],
-          "productID" : "com.atrium.brevity.proplus.monthly",
+          "productID" : "app.brevity.proplus.monthly",
           "recurringSubscriptionPeriod" : "P1M",
           "referenceName" : "Brevity Pro+ Monthly",
           "subscriptionGroupID" : "brevity_main",
@@ -120,7 +120,7 @@
               "locale" : "en_US"
             }
           ],
-          "productID" : "com.atrium.brevity.proplus.annual",
+          "productID" : "app.brevity.proplus.annual",
           "recurringSubscriptionPeriod" : "P1Y",
           "referenceName" : "Brevity Pro+ Annual",
           "subscriptionGroupID" : "brevity_main",
